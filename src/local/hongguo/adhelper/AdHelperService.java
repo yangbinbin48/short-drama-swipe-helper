@@ -74,9 +74,6 @@ public final class AdHelperService extends AccessibilityService {
         }
         Frame frame = read(root);
         long now = SystemClock.elapsedRealtime();
-        diagnostic("可读取节点 " + frame.nodes + "，文字节点 " + frame.textNodes
-                + "\n广告标记 " + frame.signals.ad + "，倒计时 " + frame.signals.seconds()
-                + "，计时提示 " + frame.signals.timerLabel + "，结束提示 " + frame.signals.ready());
         // A new ad may appear without a window change or a blank ad-marker frame.
         if (lastSwipeAt >= 0 && now - lastSwipeAt >= 3000
                 && (frame.signals.ready() || frame.signals.seconds() != null && frame.signals.seconds() > 0)) {
@@ -84,11 +81,20 @@ public final class AdHelperService extends AccessibilityService {
             lastSwipeAt = -1;
         }
         boolean swipe = detector.observe(frame.signals.ad, frame.signals.seconds(), frame.signals.ready(), now);
+        boolean blind = detector.observeBlind(frame.signals.ad, frame.signals.seconds(), frame.signals.ready(), now);
+        diagnostic("可读取节点 " + frame.nodes + "，文字节点 " + frame.textNodes
+                + "\n广告标记 " + frame.signals.ad + "，倒计时 " + frame.signals.seconds()
+                + "，计时提示 " + frame.signals.timerLabel + "，结束提示 " + frame.signals.ready()
+                + "，盲划 " + blind);
         if (swipe && !gestureRunning) swipeUp(frame);
+        else if (blind && !gestureRunning) {
+            status("仅识别到广告标记，尝试上滑");
+            swipeUp(frame);
+        }
         else if (gestureRunning) status("正在执行一次上滑");
         else if (frame.signals.ad && frame.signals.seconds() != null) status("识别到广告倒计时 " + frame.signals.seconds() + " 秒");
         else if (frame.signals.canTryDirectSwipe()) status("识别到可上滑提示，正在确认");
-        else if (frame.signals.ad) status("广告页，等待可确认的倒计时结束");
+        else if (frame.signals.ad) status("广告页缺少可读提示，按间隔重试上滑");
         else status("监测中，未识别到广告倒计时");
     }
 
@@ -160,10 +166,13 @@ public final class AdHelperService extends AccessibilityService {
             status("页面尺寸异常，已取消滑动");
             return;
         }
+        // Landscape playback keeps a tall ad card at the bottom; start above it.
+        // Portrait keeps the proven path that clears the shorter bottom banner.
+        boolean landscape = bounds.width() > bounds.height();
         Path path = new Path();
         float x = bounds.left + bounds.width() * 0.5f;
-        path.moveTo(x, bounds.top + bounds.height() * 0.72f);
-        path.lineTo(x, bounds.top + bounds.height() * 0.30f);
+        path.moveTo(x, bounds.top + bounds.height() * (landscape ? 0.55f : 0.72f));
+        path.lineTo(x, bounds.top + bounds.height() * (landscape ? 0.15f : 0.30f));
         GestureDescription gesture = new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(path, 0, 350)).build();
         gestureRunning = true;

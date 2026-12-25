@@ -42,6 +42,35 @@ public final class CountdownDetectorTest {
         assert !d.observe(false, null, false, 300);
         assert !d.observe(true, null, true, 500);
         assert d.observe(true, null, true, 1100);
+        // 盲划回退：只有广告标记可见（横屏播放常见），读不到倒计时与结束提示
+        d.reset();
+        assert !d.observeBlind(true, null, false, 0);
+        assert !d.observeBlind(true, null, false, 1200);
+        assert d.observeBlind(true, null, false, 1600);
+        assert !d.observeBlind(true, null, false, 4000);
+        assert d.observeBlind(true, null, false, 6000);
+        assert !d.observeBlind(true, null, false, 7600);
+        assert d.observeBlind(true, null, false, 10000);
+        // 倒计时或结束提示可读时，盲划不介入
+        d.reset();
+        assert !d.observeBlind(true, 5, false, 0);
+        assert !d.observeBlind(true, 4, false, 1600);
+        assert !d.observeBlind(true, null, false, 3000);
+        d.reset();
+        assert !d.observeBlind(true, null, true, 0);
+        assert !d.observeBlind(true, null, true, 6000);
+        // 标记消失一帧后重新出现，仍按上次盲划时间间隔重试
+        d.reset();
+        assert !d.observeBlind(true, null, false, 0);
+        assert d.observeBlind(true, null, false, 1600);
+        assert !d.observeBlind(false, null, false, 2000);
+        assert !d.observeBlind(true, null, false, 2400);
+        assert !d.observeBlind(true, null, false, 4000);
+        assert d.observeBlind(true, null, false, 5600);
+        // 完整重置后重新等待稳定期
+        d.reset();
+        assert !d.observeBlind(true, null, false, 0);
+        assert d.observeBlind(true, null, false, 1500);
         System.out.println("Countdown state regression checks passed.");
     }
 }
