@@ -33,6 +33,16 @@ public final class CountdownDetectorTest {
         assert !d.observe(true, null, true, 0);
         assert d.observe(true, null, true, 600);
         assert !d.observe(true, null, true, 4000);
+        // 跳过等待可配置：调小后按新值触发，越界值被钳制
+        d.reset();
+        d.readyDelayMs(200);
+        assert !d.observe(true, null, true, 0);
+        assert !d.observe(true, null, true, 199);
+        assert d.observe(true, null, true, 200);
+        d.reset();
+        d.readyDelayMs(-50);
+        assert d.observe(true, null, true, 0);
+        d.readyDelayMs(600);
         d.reset();
         assert !d.observe(true, null, true, 0);
         assert !d.observe(true, 5, false, 400);

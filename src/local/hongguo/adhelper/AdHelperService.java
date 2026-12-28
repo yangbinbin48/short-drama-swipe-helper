@@ -27,15 +27,23 @@ public final class AdHelperService extends AccessibilityService {
 
     private final Runnable poll = new Runnable() {
         @Override public void run() {
-            try { inspect(); }
+            try {
+                detector.readyDelayMs(prefs.getInt("ready_delay_ms", 600));
+                inspect();
+            }
             catch (RuntimeException error) {
                 gestureRunning = false;
                 detector.reset();
                 status("页面读取失败，已停止本次判断");
             }
-            handler.postDelayed(this, 400);
+            handler.postDelayed(this, pollIntervalMs());
         }
     };
+
+    /** User-tunable poll interval, clamped so a bad stored value cannot stall the loop. */
+    private int pollIntervalMs() {
+        return Math.max(100, Math.min(2000, prefs.getInt("poll_interval_ms", 400)));
+    }
 
     @Override protected void onServiceConnected() {
         prefs = getSharedPreferences("helper", MODE_PRIVATE);

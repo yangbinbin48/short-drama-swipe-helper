@@ -14,6 +14,13 @@ public final class CountdownDetector {
     private long directAt = -1;
     private long blindSince = -1;
     private long lastBlindAt = -1;
+    /** How long the ready prompt must stay visible before swiping. User-tunable. */
+    private long readyDelayMs = 600;
+
+    /** Clamp to 0-5000 ms so a bad stored value cannot stall or spam swipes. */
+    public void readyDelayMs(long value) {
+        readyDelayMs = Math.max(0, Math.min(5000, value));
+    }
 
     public boolean observe(boolean adVisible, Integer seconds, boolean ready, long now) {
         if (!adVisible) {
@@ -25,7 +32,7 @@ public final class CountdownDetector {
         if (fired) return false;
         if (ready && seconds == null) {
             if (directAt < 0) directAt = now;
-            if (now - directAt >= 600) return fire();
+            if (now - directAt >= readyDelayMs) return fire();
         } else directAt = -1;
         if (seconds != null) {
             if (seconds < 0 || seconds > 120) return false;

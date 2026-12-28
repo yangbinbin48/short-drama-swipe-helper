@@ -15,9 +15,13 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -82,6 +86,14 @@ public final class MainActivity extends Activity {
         add(setup, label("2  启用无障碍服务", 17, INK, true), 18);
         setup.addView(label("进入“已安装的应用”，找到短剧滑动助手，阅读系统提示后决定是否启用。", 15, 0xff65738a, false));
         add(setup, action("打开无障碍设置", () -> launch(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))), 10);
+
+        add(page, label("参数调整", 20, INK, true), 24);
+        add(page, label("两项都以毫秒为单位，输入后立即生效。调小跳过更快，但更容易误判。", 14, 0xff65738a, false), 3);
+        LinearLayout tuning = card();
+        add(page, tuning, 12);
+        tuning.addView(numberRow("跳过等待（毫秒）", "ready_delay_ms", 600, 0, 5000));
+        add(tuning, numberRow("轮询间隔（毫秒）", "poll_interval_ms", 400, 100, 2000), 10);
+        tuning.addView(label("跳过等待默认 600（0–5000）：结束提示出现后稳定多久才上滑。轮询间隔默认 400（100–2000）：多久检查一次页面。", 12, 0xff65738a, false));
 
         add(page, label("验证与使用", 20, INK, true), 24);
         add(page, action("运行倒计时测试", () -> {
@@ -209,6 +221,39 @@ public final class MainActivity extends Activity {
     private Button action(String title, Runnable action) {
         Button button = button(title, 0xffe8efff, BLUE);
         button.setOnClickListener(view -> action.run()); return button;
+    }
+    /** Label plus numeric input stored in prefs, clamped to [min, max]. Empty or invalid input keeps the stored value. */
+    private LinearLayout numberRow(String title, String key, int fallback, int min, int max) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView name = label(title, 15, INK, false);
+        EditText field = new EditText(this);
+        field.setInputType(InputType.TYPE_CLASS_NUMBER);
+        field.setTextSize(15);
+        field.setTextColor(INK);
+        field.setBackground(shape(0xffeef2fa, 8));
+        field.setPadding(dp(10), dp(8), dp(10), dp(8));
+        field.setMinEms(5);
+        field.setText(String.valueOf(prefs.getInt(key, fallback)));
+        field.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable s) {
+                String raw = s.toString().trim();
+                if (raw.isEmpty()) return;
+                try {
+                    int value = Integer.parseInt(raw);
+                    prefs.edit().putInt(key, Math.max(min, Math.min(max, value))).apply();
+                } catch (NumberFormatException ignored) { }
+            }
+        });
+        field.setOnFocusChangeListener((view, focused) -> {
+            if (!focused) field.setText(String.valueOf(prefs.getInt(key, fallback)));
+        });
+        row.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
+        row.addView(field);
+        return row;
     }
     private void add(LinearLayout parent, View child, int top) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
