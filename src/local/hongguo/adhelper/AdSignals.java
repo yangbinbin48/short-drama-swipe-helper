@@ -8,7 +8,9 @@ import java.util.regex.Pattern;
 /** Signals from exposed accessibility text, without retaining page content. */
 public final class AdSignals {
     private static final Pattern SECONDS = Pattern.compile("(?<![0-9])([0-9]{1,3})\\s*(?:秒|[sS])(?![A-Za-z])|(?:跳过|关闭|倒计时|剩余)\\s*[:：]?\\s*([0-9]{1,3})(?![0-9:：])");
-    private static final Pattern RETURN_TIMER = Pattern.compile("(?<![0-9])([0-9]{1,3})秒后可继续上滑观看(?:短剧|剧集)");
+    private static final Pattern RETURN_TIMER = Pattern.compile("(?<![0-9])([0-9]{1,3})秒后可继续上滑(?:观看|看)(?:短剧|剧集)");
+    /** Playable game ads use "上滑继续看短剧" without the middle 观 character. */
+    private static final Pattern CONTINUATION_READY = Pattern.compile("上滑继续(?:观看|看)(?:短剧|剧集)");
     private static final Pattern CLOCK = Pattern.compile("(?<![0-9])0{1,2}:([0-5][0-9])(?![0-9])");
     private final Set<Integer> continuationSeconds = new HashSet<>();
     public boolean continuationReady;
@@ -35,7 +37,7 @@ public final class AdSignals {
             if (seconds <= 120) continuationSeconds.add(seconds);
             return;
         }
-        if (compact.contains("上滑继续观看短剧") || compact.contains("上滑继续观看剧集")) {
+        if (CONTINUATION_READY.matcher(compact).find()) {
             ad = true;
             continuationReady = true;
             return;

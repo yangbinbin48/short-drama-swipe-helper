@@ -57,6 +57,15 @@ public final class AdSignalsTest {
         s.accept("观看40s后可多领100金币", true, false);
         s.accept("优惠券00:29:53后失效", true, false);
         assert s.seconds() == null && !s.ready();
+        s = new AdSignals();
+        s.accept("跳过", true, false);
+        s.accept("点击进入游戏", false, false);
+        s.accept("生存33天", false, false);
+        s.accept("上滑继续看短剧", true, false);
+        assert s.ad && s.ready() && s.seconds() == null && s.canTryDirectSwipe();
+        s = new AdSignals();
+        s.accept("8秒后可继续上滑看短剧", true, false);
+        assert s.ad && s.seconds() == 8 && !s.ready() && !s.canTryDirectSwipe();
         System.out.println("Ad text parsing regression checks passed.");
     }
 }
