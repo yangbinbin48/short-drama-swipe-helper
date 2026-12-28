@@ -4,9 +4,9 @@
 
 一个使用 Android 无障碍服务识别短剧广告提示、自动执行向上滑动的开源工具。界面和识别逻辑均在本机运行，最低支持 Android 9。
 
-**当前正式版本为 1.0.3，目前适配红果短剧。** 竖屏与横屏播放均已通过真机测试。蓝果等其他应用需要单独适配。
+**当前版本为 1.0.4，目前适配红果短剧。** 竖屏与横屏播放在 1.0.3 已通过真机测试；1.0.4 新增「上滑继续看短剧」文案识别与跳过参数调整，待真机验证。蓝果等其他应用需要单独适配。
 
-[下载安卓安装包 APK](https://github.com/yangbinbin48/short-drama-swipe-helper/releases/download/v1.0.3/short-drama-swipe-helper-1.0.3.apk) · [反馈问题](https://github.com/yangbinbin48/short-drama-swipe-helper/issues) · [MIT License](LICENSE)
+[下载安卓安装包 APK](https://github.com/yangbinbin48/short-drama-swipe-helper/releases/download/v1.0.4/short-drama-swipe-helper-1.0.4.apk) · [反馈问题](https://github.com/yangbinbin48/short-drama-swipe-helper/issues) · [MIT License](LICENSE)
 
 ## 界面截图
 
@@ -52,11 +52,11 @@
 
 从下方版本发布页下载 APK，在手机上安装后打开助手。
 
-[点击下载 short-drama-swipe-helper-1.0.3.apk](https://github.com/yangbinbin48/short-drama-swipe-helper/releases/download/v1.0.3/short-drama-swipe-helper-1.0.3.apk)
+[点击下载 short-drama-swipe-helper-1.0.4.apk](https://github.com/yangbinbin48/short-drama-swipe-helper/releases/download/v1.0.4/short-drama-swipe-helper-1.0.4.apk)
 
-**手机安装请选择以 `.apk` 结尾的文件 `short-drama-swipe-helper-1.0.3.apk`。** 在安卓手机上打开该文件并按系统提示安装，完成后打开“短剧滑动助手”。
+**手机安装请选择以 `.apk` 结尾的文件 `short-drama-swipe-helper-1.0.4.apk`。** 在安卓手机上打开该文件并按系统提示安装，完成后打开“短剧滑动助手”。
 
-**从 1.0.2 升级：** 本版本更换了签名密钥，请先卸载旧版“短剧滑动助手”，再安装 1.0.3。卸载会清除本机设置与累计次数。
+**从 1.0.3 升级：** 签名相同，直接覆盖安装，本机设置与累计次数保留。**从 1.0.2 及更早版本升级：** 1.0.3 起更换了签名密钥，请先卸载旧版“短剧滑动助手”再安装。卸载会清除本机设置与累计次数。
 
 `-source.zip`、`Source code (zip)` 和 `Source code (tar.gz)` 是供开发者查看的源码；`SHA256.txt` 用于核对下载文件。
 
@@ -119,6 +119,7 @@ Android 13 及以上版本可能对侧载应用访问无障碍等敏感能力增
 | 1.0.1 真实红果广告识别 | 收到未触发反馈 |
 | 1.0.2 真实红果广告识别 | 作者反馈真机测试可以使用 |
 | 1.0.3 横屏盲划识别与重试 | 作者反馈真机测试可以使用 |
+| 1.0.4 「看短剧」文案识别与参数调整 | 待真机验证 |
 | 各品牌设备与其他短剧应用 | 待验证 / 待适配 |
 
 模拟测试不能覆盖目标应用在真机上是否提供无障碍文字，以及所有广告样式和系统安全策略。

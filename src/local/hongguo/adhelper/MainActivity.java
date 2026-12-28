@@ -118,7 +118,7 @@ public final class MainActivity extends Activity {
         privacy.addView(label("你的权限，你来掌控", 17, INK, true));
         privacy.addView(label("无障碍服务可以读取界面和模拟手势。本应用仅处理红果前台与内置测试页，状态保存在本机，安装包无联网权限。", 14, 0xff65738a, false));
         add(privacy, action("识别范围与隐私说明", this::privacy), 8);
-        add(page, label("版本 1.0.2  ·  开源版本 / MIT License", 12, 0xff65738a, false), 20);
+        add(page, label("版本 1.0.4  ·  开源版本 / MIT License", 12, 0xff65738a, false), 20);
         setContentView(scroll);
     }
 
